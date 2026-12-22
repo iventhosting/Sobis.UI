@@ -1,0 +1,124 @@
+@namespace Sobis.UI
+@inherits SbsInputBase<string?>
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@*
+    Lightweight rich-text (HTML) input: bold, italic, underline, bullet list. No third-party editor.
+    Value is an HTML fragment. Pasted content is inserted as plain text so foreign markup never enters.
+    The host application must still sanitize the HTML on the server before storing or rendering it for others.
+*@
+<div class="@RootClass" style="@BuildStyle()" @attributes="UserAttributes">
+    @if (Header != null || ShowToolbarEffective || Toolbar != null)
+    {
+        <div class="sbs-rte-bar">
+            @if (Header != null)
+            {
+                <div class="sbs-rte-head">@Header</div>
+            }
+            <div class="sbs-rte-tools">
+                @Toolbar
+                @if (ShowToolbarEffective)
+                {
+                    <button type="button" class="sbs-rte-btn b" title="@BoldTitle" aria-label="@BoldTitle" @onmousedown:preventDefault @onclick="@(() => ExecAsync("bold"))">B</button>
+                    <button type="button" class="sbs-rte-btn i" title="@ItalicTitle" aria-label="@ItalicTitle" @onmousedown:preventDefault @onclick="@(() => ExecAsync("italic"))">I</button>
+                    <button type="button" class="sbs-rte-btn u" title="@UnderlineTitle" aria-label="@UnderlineTitle" @onmousedown:preventDefault @onclick="@(() => ExecAsync("underline"))">U</button>
+                    <button type="button" class="sbs-rte-btn" title="@ListTitle" aria-label="@ListTitle" @onmousedown:preventDefault @onclick="@(() => ExecAsync("insertUnorderedList"))">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
+                    </button>
+                }
+            </div>
+        </div>
+    }
+    <div @ref="_editor"
+         class="sbs-rte-body"
+         contenteditable="@(EditableEffective ? "true" : "false")"
+         role="textbox"
+         aria-multiline="true"
+         aria-label="@AriaLabel"
+         aria-readonly="@(EditableEffective ? "false" : "true")"
+         data-placeholder="@Placeholder"
+         tabindex="0"></div>
+</div>
+
+@code {
+    /// <summary>Left side of the toolbar row (e.g. a field title).</summary>
+    [Parameter] public RenderFragment? Header { get; set; }
+    /// <summary>Extra toolbar content placed before the formatting buttons (e.g. template chips).</summary>
+    [Parameter] public RenderFragment? Toolbar { get; set; }
+    [Parameter] public bool ShowToolbar { get; set; } = true;
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string BoldTitle { get; set; } = "Kalın (Ctrl+B)";
+    [Parameter] public string ItalicTitle { get; set; } = "İtalik (Ctrl+I)";
+    [Parameter] public string UnderlineTitle { get; set; } = "Altı çizili (Ctrl+U)";
+    [Parameter] public string ListTitle { get; set; } = "Madde işaretli liste";
+    /// <summary>Milliseconds of typing silence before the value is pushed (blur always pushes at once).</summary>
+    [Parameter] public int DebounceMs { get; set; } = 300;
+
+    private ElementReference _editor;
+    private DotNetObjectReference<SbsRichTextBox>? _self;
+    private string? _shownHtml;
+    private bool _attached;
+
+    private bool EditableEffective => !EffectiveReadOnly && !EffectiveDisabled;
+    private bool ShowToolbarEffective => ShowToolbar && EditableEffective;
+
+    private string RootClass => BuildClass(
+        CreateCssBuilder("sbs-rte")
+            .AddClass("sbs-rte-readonly", !EditableEffective)
+            .AddClass("sbs-input-invalid", IsInvalid));
+
+    protected override bool HasValue() => !string.IsNullOrWhiteSpace(Value);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("sobisUI.rte.attach", _editor, _self, DebounceMs);
+            _attached = true;
+        }
+        if (_attached && Value != _shownHtml)
+        {
+            _shownHtml = Value;
+            await JS.InvokeVoidAsync("sobisUI.rte.setHtml", _editor, Value ?? string.Empty);
+        }
+    }
+
+    /// <summary>Called from the browser while typing (debounced) and on blur.</summary>
+    [JSInvokable]
+    public async Task SbsRteInput(string html)
+    {
+        var value = IsBlank(html) ? string.Empty : html;
+        if (value == (_shownHtml ?? string.Empty)) return;
+        _shownHtml = value;
+        await NotifyValueChangedAsync(value);
+    }
+
+    /// <summary>Moves the caret into the editor.</summary>
+    public ValueTask FocusAsync() => JS.InvokeVoidAsync("sobisUI.rte.focus", _editor);
+
+    private async Task ExecAsync(string command)
+    {
+        if (!EditableEffective) return;
+        await JS.InvokeVoidAsync("sobisUI.rte.exec", _editor, command);
+    }
+
+    /// <summary>An editor holding only line breaks or empty blocks counts as empty (placeholder shows again).</summary>
+    private static bool IsBlank(string html)
+    {
+        var text = System.Text.RegularExpressions.Regex.Replace(html ?? string.Empty, "<[^>]*>|&nbsp;", string.Empty);
+        return string.IsNullOrWhiteSpace(text);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_attached)
+        {
+            try { await JS.InvokeVoidAsync("sobisUI.rte.detach", _editor); }
+            catch (JSDisconnectedException) { }
+            catch (TaskCanceledException) { }
+        }
+        _self?.Dispose();
+    }
+}

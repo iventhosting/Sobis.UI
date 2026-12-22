@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] - 2026-12-22
+### Added
+- `SbsRichTextBox` — lightweight rich-text (HTML fragment) input with bold, italic, underline and bullet list; no third-party editor. `Header` and `Toolbar` slots, read-only mode, placeholder, debounced value push (blur pushes at once), plain-text paste. Host applications must sanitize the HTML server-side before storing or showing it to others.
+
+## [1.1.0] - 2026-12-21
+### Added
+- `SbsSortable<TItem>` — generic drag-and-drop reorderable list. Native HTML5 drag (no JS interop), keyboard/no-mouse reordering via up/down buttons, optional drag handle, vertical/horizontal orientation. Raises `OnReorder` with the new order (`SbsSortableEventArgs<TItem>`); the parent owns the collection. New enum `SbsSortableOrientation`.
+
 ## [1.0.0] - 2026-11-25
 ### Added
 - Standalone `.NET 10` Razor Class Library (`Sobis.UI`) with zero Bootstrap dependency.

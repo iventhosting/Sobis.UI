@@ -1,0 +1,72 @@
+.sbs-rte {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border: 1px solid var(--sbs-border, #d9e0e7);
+    border-radius: var(--sbs-radius, 6px);
+    background: var(--sbs-input-bg, #fff);
+    overflow: hidden;
+}
+
+.sbs-rte:focus-within {
+    border-color: var(--sbs-primary, #17695a);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sbs-primary, #17695a) 16%, transparent);
+}
+
+.sbs-rte.sbs-input-invalid { border-color: var(--sbs-danger, #b42318); }
+
+.sbs-rte-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    min-height: 30px;
+    padding: 2px 6px 2px 10px;
+    border-bottom: 1px solid var(--sbs-border, #d9e0e7);
+    background: color-mix(in srgb, var(--sbs-text, #1d2733) 3%, var(--sbs-input-bg, #fff));
+}
+
+.sbs-rte-head { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+
+.sbs-rte-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; margin-left: auto; }
+
+.sbs-rte-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--sbs-text, #1d2733);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.sbs-rte-btn:hover { background: color-mix(in srgb, var(--sbs-text, #1d2733) 8%, transparent); }
+.sbs-rte-btn.b { font-weight: 700; }
+.sbs-rte-btn.i { font-style: italic; }
+.sbs-rte-btn.u { text-decoration: underline; }
+
+.sbs-rte-body {
+    flex: 1 1 auto;
+    min-height: 3.2em;
+    overflow-y: auto;
+    padding: 7px 10px;
+    outline: none;
+    color: var(--sbs-text, #1d2733);
+    font-size: 12.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.sbs-rte-body:empty::before {
+    content: attr(data-placeholder);
+    color: var(--sbs-text-muted, #6b7785);
+    pointer-events: none;
+}
+
+.sbs-rte-body ul { margin: 0; padding-left: 18px; }
+
+.sbs-rte-readonly .sbs-rte-body { background: color-mix(in srgb, var(--sbs-text, #1d2733) 3%, var(--sbs-input-bg, #fff)); }

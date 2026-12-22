@@ -1,0 +1,87 @@
+.sbs-sortable {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sbs-gap-sm, 0.375rem);
+}
+
+.sbs-sortable-horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.sbs-sortable-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sbs-gap-sm, 0.375rem);
+    padding: var(--sbs-gap-sm, 0.375rem) var(--sbs-gap-md, 0.5rem);
+    background: var(--sbs-card);
+    border: 1px solid var(--sbs-border);
+    border-radius: var(--sbs-radius, 8px);
+    cursor: grab;
+    user-select: none;
+    transition: border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+}
+
+.sbs-sortable-item:active {
+    cursor: grabbing;
+}
+
+.sbs-sortable-item.dragging {
+    opacity: .45;
+}
+
+.sbs-sortable-item.drag-over {
+    border-color: var(--sbs-accent);
+    box-shadow: 0 0 0 2px var(--sbs-accent-ring);
+}
+
+.sbs-sortable-disabled .sbs-sortable-item {
+    cursor: default;
+}
+
+.sbs-sortable-handle {
+    display: inline-flex;
+    align-items: center;
+    color: var(--sbs-border-strong, #888);
+    cursor: inherit;
+    font-size: var(--sbs-fs-sm);
+}
+
+.sbs-sortable-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sbs-sortable-moves {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sbs-sortable-horizontal .sbs-sortable-moves {
+    flex-direction: row;
+}
+
+.sbs-sortable-move {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1rem;
+    padding: 0;
+    border: 1px solid var(--sbs-border);
+    border-radius: 4px;
+    background: var(--sbs-card-2, var(--sbs-card));
+    color: inherit;
+    font-size: var(--sbs-fs-xs);
+    cursor: pointer;
+}
+
+.sbs-sortable-move:hover:not(:disabled) {
+    border-color: var(--sbs-accent);
+}
+
+.sbs-sortable-move:disabled {
+    opacity: .4;
+    cursor: default;
+}

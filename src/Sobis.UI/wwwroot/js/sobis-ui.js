@@ -327,6 +327,63 @@
         }
     };
 
+    // ── Rich Text (SbsRichTextBox) ─────────────────────────────────────────
+    // contenteditable + execCommand; paste is inserted as plain text; value pushed debounced and on blur.
+    const rteState = new WeakMap();
+    const rte = {
+        attach: function (el, dotnet, debounceMs) {
+            if (!el || rteState.has(el)) return;
+            let timer = null;
+            const push = function () {
+                if (timer) { clearTimeout(timer); timer = null; }
+                dotnet.invokeMethodAsync('SbsRteInput', el.innerHTML);
+            };
+            const onInput = function () {
+                if (timer) clearTimeout(timer);
+                timer = setTimeout(push, debounceMs || 300);
+            };
+            const onPaste = function (e) {
+                if (el.getAttribute('contenteditable') !== 'true') return;
+                e.preventDefault();
+                const text = (e.clipboardData || global.clipboardData).getData('text/plain') || '';
+                document.execCommand('insertText', false, text);
+            };
+            el.addEventListener('input', onInput);
+            el.addEventListener('blur', push);
+            el.addEventListener('paste', onPaste);
+            rteState.set(el, { onInput: onInput, push: push, onPaste: onPaste, clear: function () { if (timer) clearTimeout(timer); } });
+        },
+        detach: function (el) {
+            const st = el && rteState.get(el);
+            if (!st) return;
+            st.clear();
+            el.removeEventListener('input', st.onInput);
+            el.removeEventListener('blur', st.push);
+            el.removeEventListener('paste', st.onPaste);
+            rteState.delete(el);
+        },
+        setHtml: function (el, html) {
+            if (!el) return;
+            if (el.innerHTML !== html) el.innerHTML = html;
+        },
+        exec: function (el, command) {
+            if (!el) return;
+            if (document.activeElement !== el && !el.contains(document.activeElement)) el.focus();
+            document.execCommand(command, false, null);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+        focus: function (el) {
+            if (!el) return;
+            el.focus();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.collapse(false);
+            const sel = global.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+    };
+
     // ── Public Namespace ────────────────────────────────────────────────────
     global.sobisUI = {
         popover: popover,
@@ -335,7 +392,8 @@
         focus: focus,
         theme: theme,
         file: file,
-        print: print
+        print: print,
+        rte: rte
     };
 
     // ── Backward-Compatible Global Aliases (preserve existing host overrides if loaded) ──

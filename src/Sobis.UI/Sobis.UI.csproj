@@ -10,7 +10,7 @@
 
     <!-- NuGet Package Metadata -->
     <PackageId>Sobis.UI</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Authors>Sobis Tech Bilişim ve Danışmanlık</Authors>
     <Company>Sobis Tech Bilişim ve Danışmanlık</Company>
     <Product>Sobis.UI</Product>
@@ -23,7 +23,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>blazor;blazor-components;ui;razor;net10;datagrid;forms;layout;zero-div;dark-theme;sobis</PackageTags>
-    <PackageReleaseNotes>Initial v1.0.0 release with 48 components, zero Bootstrap dependency, Dark/Light themes, Turkish-aware search, and full Blazor Server &amp; WebAssembly support.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.1.0 adds SbsSortable, a generic drag-and-drop reorderable list with keyboard (up/down) reordering, vertical/horizontal layout, and a drag handle — no JS interop. v1.0.0: 48 components, zero Bootstrap dependency, Dark/Light themes, Turkish-aware search, Blazor Server &amp; WebAssembly.</PackageReleaseNotes>
     <IsPackable>true</IsPackable>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
