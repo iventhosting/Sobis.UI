@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] - 2026-12-24
+### Fixed
+- Dropdown panels (`SbsComboBox`, `SbsMultiSelect`, date and other popovers) no longer close when the page or a container scrolls: the panel stays attached to its trigger and closes only when the trigger leaves the viewport. Mouse-wheel over an open panel no longer scrolls the page behind it (at list start/end or over the search/header area).
+- Selecting an option no longer reopens the dropdown when the component is placed inside a `<label>`.
+
 ## [1.2.0] - 2026-12-22
 ### Added
 - `SbsRichTextBox` — lightweight rich-text (HTML fragment) input with bold, italic, underline and bullet list; no third-party editor. `Header` and `Toolbar` slots, read-only mode, placeholder, debounced value push (blur pushes at once), plain-text paste. Host applications must sanitize the HTML server-side before storing or showing it to others.
