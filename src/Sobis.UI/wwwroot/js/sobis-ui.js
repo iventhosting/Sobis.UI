@@ -60,19 +60,65 @@
         }
     }
 
+    // Sayfa/kapsayıcı kayınca açık panel kapanmaz, tetikleyicisinin yanında kalır. Yalnız tetikleyici görünür alandan
+    // çıkarsa kapanır. Panelin kendi içindeki kaydırma ve tetikleyiciyi içermeyen kapsayıcıların kaydırması yok sayılır.
     global.addEventListener('scroll', function (e) {
-        if (e.target && typeof e.target.closest === 'function') {
-            if (e.target.closest('.sbs-combo-panel') || e.target.closest('.sbs-popover-panel')) {
+        const target = e.target;
+        if (target && typeof target.closest === 'function') {
+            if (target.closest('.sbs-combo-panel') || target.closest('.sbs-popover-panel')) {
                 return;
             }
         }
 
-        popoverRegistry.forEach(function (entry) {
+        popoverRegistry.forEach(function (entry, root) {
+            if (entry.panel && target && target.nodeType === 1 && entry.panel.contains(target)) return;
+            if (target && target.nodeType === 1 && !target.contains(root)) return;
+
+            const rect = root.getBoundingClientRect();
+            const outOfView = rect.bottom < 0 || rect.top > global.innerHeight || rect.right < 0 || rect.left > global.innerWidth;
+            if (!outOfView && entry.panel) {
+                positionPopover(root, entry.panel);
+                return;
+            }
             try {
                 entry.dotNetRef.invokeMethodAsync(entry.callbackMethod);
             } catch (err) { }
         });
     }, true);
+
+    // Açılır kutu bir <label> içindeyse seçeneğe tıklamak tarayıcıda etiketin düğmesini de tıklatır ve kutu yeniden açılır.
+    // Panel içindeki tıklamanın bu varsayılan etkisi kapatılır; panelin kendi giriş ve düğmeleri etkilenmez.
+    document.addEventListener('click', function (e) {
+        const target = e.target;
+        if (!target || typeof target.closest !== 'function') return;
+        const panel = target.closest('.sbs-combo-panel, .sbs-popover-panel, .sbs-date-panel');
+        if (!panel || !panel.closest('label')) return;
+        const own = target.closest('input, button, select, textarea, a, label');
+        if (own && panel.contains(own)) return;
+        e.preventDefault();
+    }, true);
+
+    // Tekerlek panelin üstündeyken sayfaya geçmez: panelde kayabilecek alan yoksa (liste başı/sonu, arama, başlık)
+    // olay durdurulur. Aksi halde sayfa kayıp paneli tetikleyiciden koparır.
+    function panelWheelGuard(panel) {
+        return function (e) {
+            let el = e.target;
+            while (el && el !== panel.parentNode) {
+                if (el.nodeType === 1) {
+                    const style = global.getComputedStyle(el);
+                    const scrollable = (style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight;
+                    if (scrollable) {
+                        const up = e.deltaY < 0;
+                        if (up && el.scrollTop > 0) return;
+                        if (!up && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return;
+                    }
+                }
+                if (el === panel) break;
+                el = el.parentNode;
+            }
+            e.preventDefault();
+        };
+    }
 
     const popover = {
         attach: function (root, dotNetRef, panelRef, callbackMethod) {
@@ -91,9 +137,13 @@
                 document.addEventListener('mousedown', listener);
             }, 0);
 
+            const wheel = panelRef ? panelWheelGuard(panelRef) : null;
+            if (wheel) panelRef.addEventListener('wheel', wheel, { passive: false });
+
             popoverRegistry.set(root, {
                 dotNetRef: dotNetRef,
                 listener: listener,
+                wheel: wheel,
                 panel: panelRef,
                 callbackMethod: method
             });
@@ -115,6 +165,9 @@
             if (!entry) return;
 
             document.removeEventListener('mousedown', entry.listener);
+            if (entry.panel && entry.wheel) {
+                entry.panel.removeEventListener('wheel', entry.wheel);
+            }
             if (entry.panel) {
                 try {
                     if (typeof entry.panel.hidePopover === 'function') {
