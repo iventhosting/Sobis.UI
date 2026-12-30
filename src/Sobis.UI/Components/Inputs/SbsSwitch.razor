@@ -33,7 +33,6 @@
     [Parameter] public string? Label { get; set; }
     [Parameter] public string? OnText { get; set; }
     [Parameter] public string? OffText { get; set; }
-    [Parameter] public string Size { get; set; } = "md";
     [Parameter] public SbsSize? SwitchSize { get; set; }
     [Parameter] public SbsColor Color { get; set; } = SbsColor.Primary;
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -49,8 +48,9 @@
 
     protected override bool HasValue() => CurrentChecked;
 
-    private string EffectiveSize => SwitchSize?.ToCss()
-        ?? (string.IsNullOrWhiteSpace(Size) ? "md" : Size.Trim().ToLowerInvariant());
+    private string SwitchEffectiveSize => SwitchSize?.ToCss()
+        ?? EffectiveInputSize?.ToCss()
+        ?? "md";
 
     private string? EffectiveLabel
         => CurrentChecked
@@ -59,7 +59,7 @@
 
     private string RootClass => BuildClass(
         CreateCssBuilder("sbs-switch")
-            .AddClass($"sbs-switch-{EffectiveSize}")
+            .AddClass($"sbs-switch-{SwitchEffectiveSize}")
             .AddClass($"sbs-switch-color-{Color.ToCss()}")
             .AddClass("sbs-switch-checked", CurrentChecked)
             .AddClass("sbs-switch-disabled", EffectiveDisabled)

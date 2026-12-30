@@ -27,6 +27,24 @@ public abstract class SbsInputBase<TValue> : SbsComponentBase, IDisposable
     [Parameter] public string? HelpText { get; set; }
     [Parameter] public string? ErrorText { get; set; }
 
+    /// <summary>Optional control size string (xs=22px, sm=24px, md=26px, lg=30px, xl=36px).</summary>
+    [Parameter] public string? Size { get; set; }
+
+    /// <summary>Optional strongly-typed control size. Overrides <see cref="Size"/> when specified.</summary>
+    [Parameter] public SbsSize? InputSize { get; set; }
+
+    protected SbsSize? EffectiveInputSize
+    {
+        get
+        {
+            if (InputSize.HasValue) return InputSize.Value;
+            if (SbsSizeExtensions.TryParse(Size, out var parsed)) return parsed;
+            return FormContext?.Size;
+        }
+    }
+
+    protected string? InputSizeClass => EffectiveInputSize is { } s ? $"sbs-input-{s.ToCss()}" : null;
+
     [CascadingParameter(Name = "CascadedRequiredFields")]
     public HashSet<string>? CascadedRequiredFields { get; set; }
 

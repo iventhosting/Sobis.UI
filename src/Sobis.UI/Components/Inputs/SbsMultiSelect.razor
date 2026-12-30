@@ -181,6 +181,7 @@
     private string RootClass => BuildClass("sbs-combo sbs-multiselect");
 
     private string TriggerClass => CreateCssBuilder("sbs-input sbs-combo-trigger sbs-multiselect-trigger")
+        .AddClass(InputSizeClass)
         .AddClass("sbs-input-invalid", IsInvalid)
         .AddClass("sbs-combo-trigger-open", _open)
         .AddClass("sbs-multiselect-disabled", EffectiveDisabled)

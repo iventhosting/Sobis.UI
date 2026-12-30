@@ -10,5 +10,5 @@ public sealed class SbsFormContext
     public string? LabelWidth { get; set; }
     public SbsLabelPosition LabelPosition { get; set; } = SbsLabelPosition.Left;
     public bool Compact { get; set; }
-    public SbsSize Size { get; set; } = SbsSize.Md;
+    public SbsSize? Size { get; set; }
 }

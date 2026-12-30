@@ -65,6 +65,7 @@ else
 
     private string InputClass => BuildClass(
         CreateCssBuilder("sbs-input")
+            .AddClass(InputSizeClass)
             .AddClass("sbs-input-invalid", IsInvalid));
 
     protected override bool HasValue() => Value is not null;

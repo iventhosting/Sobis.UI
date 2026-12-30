@@ -102,6 +102,7 @@
             .AddClass("sbs-datebox-clearable", CanClear));
 
     private string TriggerClass => CreateCssBuilder("sbs-input sbs-combo-trigger")
+        .AddClass(InputSizeClass)
         .AddClass("sbs-input-invalid", IsInvalid)
         .AddClass("sbs-combo-trigger-open", _open)
         .ToString();

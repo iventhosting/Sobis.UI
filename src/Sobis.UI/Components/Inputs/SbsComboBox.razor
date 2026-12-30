@@ -58,40 +58,42 @@
                 </div>
             }
 
-            @if (!string.IsNullOrEmpty(NullText))
-            {
-                <div class="sbs-combo-option @(IsSelected(null) ? "sbs-combo-option-selected" : "")"
-                     @onclick="() => SelectAsync(default)">
-                    <span class="sbs-combo-option-text">@NullText</span>
-                </div>
-            }
+            <div class="sbs-combo-options" style="@OptionsStyle">
+                @if (!string.IsNullOrEmpty(NullText))
+                {
+                    <div class="sbs-combo-option @(IsSelected(null) ? "sbs-combo-option-selected" : "")"
+                         @onclick="() => SelectAsync(default)">
+                        <span class="sbs-combo-option-text">@NullText</span>
+                    </div>
+                }
 
-            @for (var index = 0; index < visibleCount; index++)
-            {
-                var item = _filtered[index];
-                var v = ValueGetter(item);
-                var selected = IsSelected(v);
-                var active = index == _activeIndex;
-                <div class="sbs-combo-option @(selected ? "sbs-combo-option-selected" : "") @(active ? "sbs-combo-option-active" : "")"
-                     id="@($"{_panelId}-o{index}")"
-                     @key="index"
-                     @onclick="@(() => SelectAsync(ConvertValue(v)))">
-                    <span class="sbs-combo-option-text">@TextGetter(item)</span>
-                    @if (selected)
-                    {
-                        <i class="fa fa-check sbs-combo-option-check"></i>
-                    }
-                </div>
-            }
+                @for (var index = 0; index < visibleCount; index++)
+                {
+                    var item = _filtered[index];
+                    var v = ValueGetter(item);
+                    var selected = IsSelected(v);
+                    var active = index == _activeIndex;
+                    <div class="sbs-combo-option @(selected ? "sbs-combo-option-selected" : "") @(active ? "sbs-combo-option-active" : "")"
+                         id="@($"{_panelId}-o{index}")"
+                         @key="index"
+                         @onclick="@(() => SelectAsync(ConvertValue(v)))">
+                        <span class="sbs-combo-option-text">@TextGetter(item)</span>
+                        @if (selected)
+                        {
+                            <i class="fa fa-check sbs-combo-option-check"></i>
+                        }
+                    </div>
+                }
 
-            @if (_filtered.Count > visibleCount)
-            {
-                <div class="sbs-combo-empty">@Loc[SbsLocalizerKeys.MoreResults, _filtered.Count - visibleCount]</div>
-            }
-            @if (_filtered.Count == 0 && string.IsNullOrEmpty(NullText))
-            {
-                <div class="sbs-combo-empty">@Loc[SbsLocalizerKeys.NoOptions]</div>
-            }
+                @if (_filtered.Count > visibleCount)
+                {
+                    <div class="sbs-combo-empty">@Loc[SbsLocalizerKeys.MoreResults, _filtered.Count - visibleCount]</div>
+                }
+                @if (_filtered.Count == 0 && string.IsNullOrEmpty(NullText))
+                {
+                    <div class="sbs-combo-empty">@Loc[SbsLocalizerKeys.NoOptions]</div>
+                }
+            </div>
         </div>
     }
 </div>
@@ -104,6 +106,10 @@
     [Parameter] public bool ShowClear { get; set; } = true;
     [Parameter] public bool AllowSearch { get; set; }
     [Parameter] public int MaxVisibleItems { get; set; } = 150;
+    /// <summary>Number of option rows visible in the dropdown before vertical scrolling (defaults to 8).</summary>
+    [Parameter] public int DropdownVisibleRows { get; set; } = 8;
+
+    private string OptionsStyle => $"--sbs-combo-visible-rows:{Math.Max(1, DropdownVisibleRows)};";
 
     private readonly string _panelId = "sbscp" + Guid.NewGuid().ToString("N")[..10];
     private bool _open;
@@ -139,6 +145,7 @@
     private string RootClass => BuildClass("sbs-combo");
 
     private string TriggerClass => CreateCssBuilder("sbs-input sbs-combo-trigger")
+        .AddClass(InputSizeClass)
         .AddClass("sbs-input-invalid", IsInvalid)
         .AddClass("sbs-combo-trigger-open", _open)
         .ToString();

@@ -29,8 +29,8 @@
     /// <summary>Uses compact enterprise spacing between fields. Defaults to true.</summary>
     [Parameter] public bool Compact { get; set; } = true;
 
-    /// <summary>Cascaded size token for child controls.</summary>
-    [Parameter] public SbsSize Size { get; set; } = SbsSize.Md;
+    /// <summary>Optional cascaded size token for child controls (Xs=22px, Sm=24px, Md=26px, Lg=30px, Xl=36px).</summary>
+    [Parameter] public SbsSize? Size { get; set; }
 
     /// <summary>Grid gap between form items/columns.</summary>
     [Parameter] public SbsSpacing Gap { get; set; } = SbsSpacing.Xs;
@@ -49,7 +49,7 @@
         _context.LabelWidth = !string.IsNullOrWhiteSpace(LabelWidth) ? LabelWidth : ParentContext?.LabelWidth;
         _context.LabelPosition = LabelPosition;
         _context.Compact = Compact;
-        _context.Size = Size;
+        _context.Size = Size ?? ParentContext?.Size;
     }
 
     private bool IsMultiColumn => !string.IsNullOrWhiteSpace(ColumnTemplate) || Columns > 1;
