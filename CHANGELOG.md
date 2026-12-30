@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.2] - 2026-12-30
+### Added
+- `SbsGrid` — columns can be widened or narrowed by dragging the header edge (mouse, pen, touch). Double-clicking the edge restores the automatic widths. Widths survive data refreshes and reset when the column set changes. On by default; turn off with `AllowColumnResize="false"`.
+
 ## [1.2.1] - 2026-12-24
 ### Fixed
 - Dropdown panels (`SbsComboBox`, `SbsMultiSelect`, date and other popovers) no longer close when the page or a container scrolls: the panel stays attached to its trigger and closes only when the trigger leaves the viewport. Mouse-wheel over an open panel no longer scrolls the page behind it (at list start/end or over the search/header area).

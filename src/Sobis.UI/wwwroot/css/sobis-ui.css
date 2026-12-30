@@ -970,6 +970,16 @@ input.sbs-input[type="number"] {
     white-space: nowrap;
     user-select: none;
 }
+/* Column resizing: the handle sits on the header edge; dragged widths live on <col> (sobis-ui.js). */
+:where(.sbs-grid) th { position: relative; }
+.sbs-grid-resizer { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 8px; cursor: col-resize; touch-action: none; }
+.sbs-grid-resizer::after { content: ''; position: absolute; top: 20%; right: 0; bottom: 20%; width: 1px; background: var(--sbs-border); }
+.sbs-grid-resizer:hover::after, .sbs-grid-resizing .sbs-grid-resizer::after { top: 0; bottom: 0; width: 2px; background: var(--sbs-accent); }
+.sbs-grid-resizing, .sbs-grid-resizing * { cursor: col-resize; }
+@media screen {
+    .sbs-grid:has(> colgroup[data-sized]) { table-layout: fixed; width: 0; }
+    .sbs-grid:has(> colgroup[data-sized]) > * > tr > :is(th, td) { overflow: hidden; text-overflow: ellipsis; }
+}
 .sbs-grid-sortable { cursor: pointer; }
 .sbs-grid-sortable:hover { color: var(--sbs-text); }
 .sbs-grid-sort-ico { margin-left: 5px; color: var(--sbs-accent); font-size: 10px; }
