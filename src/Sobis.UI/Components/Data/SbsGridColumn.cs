@@ -8,11 +8,58 @@ namespace Sobis.UI;
 public sealed record SbsGridSort(string Field, bool Descending);
 
 /// <summary>
-/// Column definition for <see cref="SbsGrid{TItem}"/>.
-/// Supports both imperative list usage (<c>new SbsGridColumn&lt;T&gt; { ... }</c>)
-/// and declarative Razor markup (<c>&lt;SbsGridColumn TItem="T" Field="..." Caption="..." /&gt;</c>).
+/// Common contract for <see cref="SbsGrid{TItem}"/> column definitions (both imperative POCO and declarative Razor markup).
 /// </summary>
-public class SbsGridColumn<TItem> : ComponentBase, IDisposable
+public interface ISbsGridColumn<TItem>
+{
+    string Caption { get; }
+    string Field { get; }
+    string Width { get; }
+    bool AllowSort { get; }
+    bool Printable { get; }
+    bool StopRowClick { get; }
+    Func<TItem, object?>? ValueGetter { get; }
+    RenderFragment? HeaderTemplate { get; }
+    RenderFragment<TItem>? Template { get; }
+    RenderFragment<TItem>? ChildContent { get; }
+    string Align { get; }
+    string FooterText { get; }
+    SbsGridAggregate FooterAggregate { get; }
+    string FooterFormat { get; }
+    Func<IReadOnlyList<TItem>, object?>? FooterValueGetter { get; }
+    RenderFragment<TItem>? EffectiveTemplate { get; }
+}
+
+/// <summary>
+/// Lightweight POCO column definition for imperative <see cref="SbsGrid{TItem}.Columns"/> lists.
+/// Does not inherit <see cref="ComponentBase"/> or declare <c>[Parameter]</c>, avoiding Blazor BL0005 warnings.
+/// </summary>
+public class SbsGridColumnDef<TItem> : ISbsGridColumn<TItem>
+{
+    public string Caption { get; set; } = string.Empty;
+    public string Field { get; set; } = string.Empty;
+    public string Width { get; set; } = string.Empty;
+    public bool AllowSort { get; set; } = true;
+    public bool Printable { get; set; } = true;
+    public bool StopRowClick { get; set; }
+    public Func<TItem, object?>? ValueGetter { get; set; }
+    public RenderFragment? HeaderTemplate { get; set; }
+    public RenderFragment<TItem>? Template { get; set; }
+    public RenderFragment<TItem>? ChildContent { get; set; }
+    public string Align { get; set; } = "left";
+    public string FooterText { get; set; } = string.Empty;
+    public SbsGridAggregate FooterAggregate { get; set; } = SbsGridAggregate.None;
+    public string FooterFormat { get; set; } = string.Empty;
+    public Func<IReadOnlyList<TItem>, object?>? FooterValueGetter { get; set; }
+    public RenderFragment<TItem>? EffectiveTemplate => Template ?? ChildContent;
+}
+
+/// <summary>
+/// Declarative Razor markup column component for <see cref="SbsGrid{TItem}"/>
+/// (<c>&lt;SbsGridColumn TItem="T" Field="..." Caption="..." /&gt;</c>).
+/// For C# code-behind lists, prefer <see cref="SbsGridColumnDef{TItem}"/>.
+/// </summary>
+public class SbsGridColumn<TItem> : ComponentBase, IDisposable, ISbsGridColumn<TItem>
 {
     [CascadingParameter] internal SbsGrid<TItem>? ParentGrid { get; set; }
 
@@ -35,7 +82,7 @@ public class SbsGridColumn<TItem> : ComponentBase, IDisposable
     private bool _hasSnapshot;
     private (string Caption, string Field, string Width, bool AllowSort, bool Printable, bool StopRowClick, string Align, string FooterText, SbsGridAggregate FooterAggregate, string FooterFormat) _lastSnapshot;
 
-    internal RenderFragment<TItem>? EffectiveTemplate => Template ?? ChildContent;
+    public RenderFragment<TItem>? EffectiveTemplate => Template ?? ChildContent;
 
     protected override void OnInitialized()
     {

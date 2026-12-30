@@ -289,6 +289,9 @@ Check(listGridHtml.Contains("Birim Adı")
       && listGridHtml.Contains("500"),
     "SbsGrid renders imperative Columns list and footer Sum/Count aggregates");
 
+Check(listGridHtml.Split("<col ").Length + listGridHtml.Split("<col>").Length + listGridHtml.Split("<col/>").Length == 5 && listGridHtml.Split("sbs-grid-resizer").Length == 3,
+    "SbsGrid renders one <col> and one resize handle per column");
+
 // 9b. SbsGrid declarative <SbsGridColumn> markup inside ChildContent
 RenderFragment declarativeCols = builder =>
 {

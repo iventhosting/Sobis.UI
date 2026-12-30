@@ -437,6 +437,61 @@
         }
     };
 
+    // ── SbsGrid Column Resizing ─────────────────────────────────────────────
+    // Widths are kept on the <col> elements only: Blazor never writes to them, so they survive re-renders.
+    const MIN_COLUMN_WIDTH = 40;
+
+    function resizeTarget(e) {
+        const handle = e.target && e.target.closest ? e.target.closest('.sbs-grid-resizer') : null;
+        const th = handle && handle.closest('th');
+        const table = th && th.closest('table');
+        const group = table && table.querySelector(':scope > colgroup');
+        return group ? { handle: handle, th: th, table: table, group: group } : null;
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+        const t = e.button === 0 ? resizeTarget(e) : null;
+        if (!t) return;
+        e.preventDefault();
+        const cols = t.group.children;
+        const cells = t.th.parentElement.children;
+        const start = t.th.getBoundingClientRect().width;
+        const startX = e.clientX;
+        let moved = false;
+
+        function onMove(ev) {
+            if (!moved) {
+                if (Math.abs(ev.clientX - startX) < 2) return;
+                moved = true;
+                // Freeze every column at its current width so only the dragged one changes.
+                const widths = Array.from(cells, function (c) { return c.getBoundingClientRect().width; });
+                widths.forEach(function (w, i) { if (cols[i]) cols[i].style.width = w + 'px'; });
+                t.group.setAttribute('data-sized', '');
+                t.table.classList.add('sbs-grid-resizing');
+            }
+            const col = cols[t.th.cellIndex];
+            if (col) col.style.width = Math.max(MIN_COLUMN_WIDTH, start + ev.clientX - startX) + 'px';
+        }
+        function onEnd() {
+            t.handle.removeEventListener('pointermove', onMove);
+            t.handle.removeEventListener('pointerup', onEnd);
+            t.handle.removeEventListener('pointercancel', onEnd);
+            t.table.classList.remove('sbs-grid-resizing');
+        }
+        // Capture keeps the drag alive outside the header and routes the closing click to the handle, so it never sorts.
+        t.handle.setPointerCapture(e.pointerId);
+        t.handle.addEventListener('pointermove', onMove);
+        t.handle.addEventListener('pointerup', onEnd);
+        t.handle.addEventListener('pointercancel', onEnd);
+    });
+
+    document.addEventListener('dblclick', function (e) {
+        const t = resizeTarget(e);
+        if (!t) return;
+        t.group.removeAttribute('data-sized');
+        Array.from(t.group.children).forEach(function (c) { c.style.width = ''; });
+    });
+
     // ── Public Namespace ────────────────────────────────────────────────────
     global.sobisUI = {
         popover: popover,

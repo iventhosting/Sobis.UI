@@ -64,6 +64,13 @@
 
     <div class="sbs-grid-scroll">
         <table class="sbs-grid">
+            @* Widths dragged by the user live on these elements (sobis-ui.js); a different column set starts fresh. *@
+            <colgroup @key="ColumnSignature">
+                @for (var i = 0; i < TotalColumnCount; i++)
+                {
+                    <col />
+                }
+            </colgroup>
             <thead>
                 <tr>
                     @foreach (var col in ActiveColumns)
@@ -82,6 +89,10 @@
                             @if (_sortField == col.Field && !string.IsNullOrEmpty(col.Field))
                             {
                                 <i class="fa @(_sortDesc ? "fa-caret-down" : "fa-caret-up") sbs-grid-sort-ico"></i>
+                            }
+                            @if (AllowColumnResize)
+                            {
+                                <span class="sbs-grid-resizer no-print" aria-hidden="true" @onclick:stopPropagation="true"></span>
                             }
                         </th>
                     }
@@ -265,7 +276,7 @@
 
 @code {
     [Parameter] public IEnumerable<TItem>? Data { get; set; }
-    [Parameter] public List<SbsGridColumn<TItem>>? Columns { get; set; }
+    [Parameter] public IReadOnlyList<ISbsGridColumn<TItem>>? Columns { get; set; }
     [Parameter] public RenderFragment? ColumnDefinitions { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -293,6 +304,9 @@
     [Parameter] public string? EmptyText { get; set; }
     [Parameter] public Func<TItem, string>? RowCssClass { get; set; }
 
+    /// <summary>Lets the user drag a header edge to widen or narrow the column; double-click restores the automatic widths.</summary>
+    [Parameter] public bool AllowColumnResize { get; set; } = true;
+
     [Parameter] public bool ShowStatusAction { get; set; }
 
     [Parameter] public TItem? SelectedItem { get; set; }
@@ -312,7 +326,7 @@
     /// <summary>Required claim code(s) to display the delete column (comma-separated = OR).</summary>
     [Parameter] public string? DeleteClaimCode { get; set; }
 
-    private readonly List<SbsGridColumn<TItem>> _declarativeColumns = [];
+    private readonly List<ISbsGridColumn<TItem>> _declarativeColumns = [];
     private bool _editClaimOk = true;
     private bool _deleteClaimOk = true;
 
@@ -324,7 +338,7 @@
     private List<TItem> _visibleRows = [];
     private List<TItem> _pageRows = [];
 
-    private IReadOnlyList<SbsGridColumn<TItem>> ActiveColumns =>
+    private IReadOnlyList<ISbsGridColumn<TItem>> ActiveColumns =>
         Columns is { Count: > 0 } ? Columns : _declarativeColumns;
 
     private bool EditActionVisible => ShowEditAction && _editClaimOk;
@@ -337,6 +351,8 @@
         + (EditActionVisible ? 1 : 0)
         + (RowActions is not null ? 1 : 0)
         + (DeleteActionVisible ? 1 : 0));
+
+    private string ColumnSignature => string.Join('|', ActiveColumns.Select(c => $"{c.Field};{c.Caption};{c.Width}")) + "#" + TotalColumnCount;
 
     private int ItemCount => TotalItemCount ?? _visibleRows.Count;
     private int TotalPages => Math.Max(1, (int)Math.Ceiling((double)ItemCount / Math.Max(1, PageSize)));
@@ -357,7 +373,7 @@
             .AddClass("sbs-grid-fill", FillHeight)
             .AddClass("sbs-grid-auto", !FillHeight));
 
-    internal void RegisterColumn(SbsGridColumn<TItem> column)
+    internal void RegisterColumn(ISbsGridColumn<TItem> column)
     {
         if (!_declarativeColumns.Contains(column))
         {
@@ -367,7 +383,7 @@
         }
     }
 
-    internal void UnregisterColumn(SbsGridColumn<TItem> column)
+    internal void UnregisterColumn(ISbsGridColumn<TItem> column)
     {
         if (_declarativeColumns.Remove(column))
         {
@@ -450,7 +466,7 @@
         RecomputeRows();
     }
 
-    private async Task ToggleSort(SbsGridColumn<TItem> col)
+    private async Task ToggleSort(ISbsGridColumn<TItem> col)
     {
         if (!col.AllowSort || string.IsNullOrEmpty(col.Field))
             return;
@@ -507,7 +523,7 @@
             await OnRowDoubleClick.InvokeAsync(item);
     }
 
-    private static string GetColumnStyle(SbsGridColumn<TItem> col)
+    private static string GetColumnStyle(ISbsGridColumn<TItem> col)
     {
         var sb = StyleBuilder.Empty();
         if (!string.IsNullOrEmpty(col.Width))
@@ -523,12 +539,12 @@
         return sb.Build() ?? string.Empty;
     }
 
-    private static bool HasFooter(SbsGridColumn<TItem> col)
+    private static bool HasFooter(ISbsGridColumn<TItem> col)
         => !string.IsNullOrEmpty(col.FooterText)
            || col.FooterAggregate != SbsGridAggregate.None
            || col.FooterValueGetter is not null;
 
-    private string FormatFooterCell(SbsGridColumn<TItem> col)
+    private string FormatFooterCell(ISbsGridColumn<TItem> col)
     {
         object? computed = null;
         if (col.FooterValueGetter is not null)
@@ -560,7 +576,7 @@
         return !string.IsNullOrEmpty(formatted) ? formatted : col.FooterText;
     }
 
-    private object? ComputeAggregate(SbsGridColumn<TItem> col)
+    private object? ComputeAggregate(ISbsGridColumn<TItem> col)
     {
         if (col.FooterAggregate == SbsGridAggregate.Count)
             return _visibleRows.Count;
